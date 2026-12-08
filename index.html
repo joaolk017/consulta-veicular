@@ -1333,6 +1333,7 @@ html body section.hero .cv-report-visual{max-width:960px;margin:26px auto 8px;pa
 .cv-report-car{margin:13px auto;max-width:630px;border-radius:12px;overflow:hidden;background:#0b2038;line-height:0}
 .cv-report-car img{display:block;width:100%;height:auto;max-height:330px;object-fit:cover;object-position:center}
 .cv-report-diagram figcaption{font-size:12px;line-height:1.5;color:#52647b;margin:13px 0}
+.cv-report-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px auto 12px;text-align:left;max-width:800px}.cv-report-detail-grid article{border:1px solid #dce5ef;border-radius:12px;padding:18px;background:white;min-width:0}.cv-report-detail-icon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:#153b62;color:#fff;border-radius:8px;font-size:22px;font-weight:800}.cv-report-detail-grid h3{font-size:18px!important;color:#142e4b!important;line-height:1.3;margin:10px 0 8px!important}.cv-report-detail-grid p{font-size:14px!important;line-height:1.6;color:#455d76!important;margin:0!important}.cv-report-photo-note{font-size:12px;line-height:1.5;color:#52647b;max-width:720px;margin:12px auto}@media(max-width:650px){.cv-report-detail-grid{grid-template-columns:1fr}.cv-report-detail-grid article{padding:15px}} 
 .cv-report-visual-link{display:inline-block;font-size:14px;font-weight:750;color:#154c85!important;text-decoration:underline;text-underline-offset:3px;padding:6px}
 html body section.hero .cv-guide-large{max-width:840px;margin:20px auto;padding:24px 8px!important;text-align:center}
 .cv-guide-large .cv-guide-lead{color:#d0e0ef}
@@ -1410,9 +1411,14 @@ html body section.hero .cv-guide-large{max-width:840px;margin:20px auto;padding:
     <ul class="cv-report-labels cv-report-labels-top"><li>Marca e modelo</li><li>Roubo e furto</li><li>Restrições</li><li>Referência FIPE</li></ul>
     <div class="cv-report-car"><img src="/suv-consulta-veicular-360.webp?v=20260924" alt="Ilustração de um automóvel" loading="lazy" decoding="async" width="900" height="540"></div>
     <ul class="cv-report-labels cv-report-labels-bottom"><li>Dados técnicos</li><li>Indícios de leilão</li><li>Recall</li><li>Gravame</li></ul>
-    <figcaption>Ilustração de possíveis indicadores. A disponibilidade varia por veículo e provedor; nenhum campo específico é garantido.</figcaption>
+    <figcaption>Imagem meramente ilustrativa: não representa o veículo consultado. A disponibilidade dos indicadores varia por veículo e provedor; nenhum campo específico é garantido.</figcaption>
   </figure>
-  <a class="cv-report-visual-link" href="/relatorio-demonstrativo.pdf" target="_blank" rel="noopener">Ver relatório demonstrativo em PDF</a>
+  <div class="cv-report-detail-grid" aria-label="Entenda as informações do relatório">
+<article><span class="cv-report-detail-icon" aria-hidden="true">↗</span><h3>Preço de referência FIPE</h3><p>Confira, quando disponível, o valor médio de referência da Tabela FIPE para o modelo consultado, considerando o mês de referência informado pela fonte. Use esse valor como apoio na negociação, sem confundi-lo com uma avaliação individual do veículo.</p></article>
+<article><span class="cv-report-detail-icon" aria-hidden="true">+</span><h3>E muito mais informações</h3><p>O relatório pode reunir dados técnicos e indicadores adicionais, como restrições, recall, gravame e indícios de leilão, conforme o retorno dos provedores. Use essas informações para orientar sua análise antes da compra.</p></article>
+</div>
+<p class="cv-report-photo-note">A fotografia acima é ilustrativa. A consulta não oferece atualmente fotos reais vinculadas à placa nem substitui uma vistoria presencial.</p>
+<a class="cv-report-visual-link" href="/relatorio-demonstrativo.pdf" target="_blank" rel="noopener">Ver relatório demonstrativo em PDF</a>
 </section>
 <section class="cv-simple-steps cv-guide-large" id="como-funciona" aria-labelledby="cvSimpleStepsTitle">
   <h2 id="cvSimpleStepsTitle">Simples, rápido e prático.</h2>
