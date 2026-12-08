@@ -1899,15 +1899,17 @@ app.post("/api/funil/evento", async (req, res) => {
     if (!allowed.has(eventName)) return res.status(400).json({ ok:false });
     const sessionId = String(req.body && req.body.sessionId || "").trim();
     if (!/^[a-zA-Z0-9_-]{16,80}$/.test(sessionId)) return res.status(400).json({ ok:false });
-    const product = String(req.body && req.body.product || "").trim().slice(0,40) || null;
+    const requestedProduct = String(req.body && req.body.product || "").trim();
+    const product = (Object.prototype.hasOwnProperty.call(PACKAGES, requestedProduct) || requestedProduct === "credito") ? requestedProduct : null;
     const device = ["mobile","desktop"].includes(String(req.body && req.body.device || "").trim()) ? String(req.body.device).trim() : null;
-    const plate = normalizePlate(req.body && req.body.plate);
-    const plateHash = validPlate(plate) ? crypto.createHash("sha256").update(plate + "|" + PAYMENT_SIGNING_SECRET).digest("hex").slice(0,32) : null;
+    // Métricas opcionais: não coletar a placa, mesmo se um cliente antigo a enviar.
+    const plateHash = null;
     const knownProduct = paymentProduct(product);
     const amountCents = eventName === "pix_pago" && knownProduct ? knownProduct.cents : null;
     const testSecret = String(req.get("X-Funnel-Test-Secret") || "").trim();
     const configuredTestSecret = String(process.env.FUNNEL_TEST_SECRET || "").trim();
     const isTest = Boolean(configuredTestSecret && configuredTestSecret.length >= 24 && testSecret.length === configuredTestSecret.length && crypto.timingSafeEqual(Buffer.from(testSecret), Buffer.from(configuredTestSecret)));
+    if (req.body?.consent !== true && !isTest) return res.status(204).end();
     await pool.query(`INSERT INTO funnel_events(session_id,event_name,product,plate_hash,amount_cents,is_test,device)
       SELECT $1,$2,$3,$4,$5,$6,$7
       WHERE NOT EXISTS (
@@ -2946,6 +2948,18 @@ app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok" });
 });
 
+// Rotas retiradas da oferta: resposta 410 real, também para subrotas e URLs antigas.
+const REMOVED_PUBLIC_PATHS = /^(?:\/(?:consulta-cnpj|consulta-fipe|simulador-financiamento|custo-mensal-veiculo|crlv|crlv-e|crlv-sp|emissao-crlv)(?:\/|\.html?$|$)|\/api\/(?:crlv|fipe|consulta-cnpj)(?:\/|$))/i;
+app.use((req, res, next) => {
+  let pathname = String(req.path || "/");
+  try { pathname = decodeURIComponent(pathname); } catch (_) {}
+  if (!REMOVED_PUBLIC_PATHS.test(pathname)) return next();
+  res.set("Cache-Control", "no-store");
+  res.set("X-Robots-Tag", "noindex, nofollow");
+  if (pathname.toLowerCase().startsWith("/api/")) return res.status(410).json({ mensagem: "Este serviço foi descontinuado." });
+  return res.status(410).type("text/plain; charset=utf-8").send("Esta página foi removida permanentemente.");
+});
+
 app.use("/api", (req, res) => {
   res.status(404).json({ error: "Endpoint não encontrado." });
 });
@@ -2981,22 +2995,6 @@ app.use((req, res, next) => {
     res.set("Pragma", "no-cache");
   }
   next();
-});
-
-// Páginas descontinuadas: informa explicitamente aos buscadores que o conteúdo foi removido.
-// Mantemos 410 em vez de redirecionar para a home para evitar soft-404 e sinais SEO ambíguos.
-const REMOVED_PUBLIC_PATHS = new Set([
-  "/consulta-cnpj",
-  "/consulta-fipe",
-  "/simulador-financiamento",
-  "/custo-mensal-veiculo"
-]);
-app.use((req, res, next) => {
-  const pathname = String(req.path || "/").toLowerCase().replace(/\/+$/, "") || "/";
-  if (!REMOVED_PUBLIC_PATHS.has(pathname)) return next();
-  res.set("Cache-Control", "public, max-age=3600");
-  res.set("X-Robots-Tag", "noindex, nofollow");
-  return res.status(410).type("text/plain; charset=utf-8").send("Esta página foi removida permanentemente.");
 });
 
 app.use(express.static(path.join(__dirname), {

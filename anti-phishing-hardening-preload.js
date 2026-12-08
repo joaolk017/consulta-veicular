@@ -149,8 +149,6 @@ async function handleSameOriginQr(req, res) {
 
 function cspFor(pathname) {
   const connect = ["'self'"];
-  if (pathname.startsWith('/consulta-cnpj/')) connect.push('https://brasilapi.com.br');
-  if (pathname.startsWith('/consulta-fipe/')) connect.push('https://parallelum.com.br');
   return [
     "default-src 'self'",
     "base-uri 'self'",
